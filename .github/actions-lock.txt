@@ -3,4 +3,4 @@
 
 # workflow-lock-schema: 3
 
-{"workflow":"npm-audit-fix.yml","sha256":"83014ebcc694e018a6e5d874c28199efb8c83d01f3e2451e8116f88d952ab2d5","catalog_commit":"b2013e836b49f1cf03db7c7257e9662539e971a8"}
+{"workflow":"npm-audit-fix.yml","sha256":"e122e78371daf2cbc302c18eeeec4846066b0e6a4e2636ea12732ba3ef211973","catalog_commit":"53615d6a5d5ab75254f0e4c8eb321e9cf1f27d96"}
