@@ -3,5 +3,5 @@
 
 # workflow-lock-schema: 3
 
-{"workflow":"npm-audit-fix.yml","sha256":"83014ebcc694e018a6e5d874c28199efb8c83d01f3e2451e8116f88d952ab2d5","catalog_commit":"b2013e836b49f1cf03db7c7257e9662539e971a8"}
+{"workflow":"npm-audit-fix.yml","sha256":"be7d7377076d1ccc7a2e12f34d944049806a0d88f4db04fb266036611644b2bc","catalog_commit":"b5a4f01b1476d6986cc1e2ea87821dd79dccc1c3"}
 {"workflow":"sync-workflow-templates.yml","sha256":"28b9b7ac78b0a240e2a7b7bbde7a96816c9de4aa7099abebff0668a05a3b69cc","catalog_commit":"b5a4f01b1476d6986cc1e2ea87821dd79dccc1c3"}
