@@ -44,6 +44,7 @@ Systemd service
 	[Service]
 	ExecStart=/opt/admin-group-manager/taskprocessing.sh
 	Restart=always
+	RestartSec=30
 
 	[Install]
 	WantedBy=multi-user.target
@@ -56,8 +57,16 @@ Systemd service
 	#!/bin/sh
 	echo "Starting Admin Group Manager worker $1"
 	cd /path/to/nextcloud
-	sudo -u www-data php occ background-job:worker 'OCA\AdminGroupManager\BackgroundJob\EnableAppsForGroup'
+	exec sudo -u www-data php occ background-job:worker --stop_after=5m 'OCA\AdminGroupManager\BackgroundJob\EnableAppsForGroup'
 	```
+
+	When Nextcloud runs in Docker, replace the last line with:
+
+	```bash
+	exec docker compose exec -T -u www-data app php occ background-job:worker --stop_after=5m 'OCA\AdminGroupManager\BackgroundJob\EnableAppsForGroup'
+	```
+
+	Keep `--stop_after`: the worker only loads the code of this app when it starts, and systemd starts it again after each stop. In Docker, stopping the service does not stop the worker inside the container, which would keep running the old code after an update.
 
 - Enable and start the service:
   ```bash
@@ -69,8 +78,19 @@ Systemd service
 	```
 - Check execution log:
 	```bash
-	journalctl -xeu nextcloud-ai-worker.service -f
+	journalctl -xeu admin-group-manager.service -f
 	```
+
+After updating this app, wait 5 minutes before creating a group, so that no worker is still running the old code.
+
+### An app is only available to some groups
+
+Versions of this app without the fix from #39 restricted an app that was enabled for everyone to the group being created and the `admin` group. Updating does not remove a restriction that already exists. Check it, and enable the app for everyone again if the restriction is not intended:
+
+```bash
+occ config:app:get libresign enabled
+occ app:enable libresign
+```
 
 ## How to use
 
