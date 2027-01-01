@@ -57,12 +57,30 @@ class EnableAppsForGroup extends QueuedJob {
 		if ($appId !== 'libresign') {
 			return;
 		}
-		$authorized = $this->appConfig->getValueArray('libresign', 'groups_request_sign', ['admin']);
-		if (in_array($this->groupId, $authorized)) {
+		$policy = $this->appConfig->getValueArray('libresign', 'groups_request_sign', ['admin']);
+		if (array_is_list($policy)) {
+			if (in_array($this->groupId, $policy, true)) {
+				return;
+			}
+			$policy[] = $this->groupId;
+			$this->appConfig->setValueArray('libresign', 'groups_request_sign', $policy);
 			return;
 		}
-		$authorized[] = $this->groupId;
-		$this->appConfig->setValueArray('libresign', 'groups_request_sign', $authorized);
+
+		// LibreSign 15 stores {"allowGroups": [], "denyGroups": []} and ignores any other key.
+		// Previous versions of this app left the group IDs in numeric keys.
+		$misplaced = array_filter($policy, is_int(...), ARRAY_FILTER_USE_KEY);
+		$allowGroups = array_values(array_unique([
+			...($policy['allowGroups'] ?? []),
+			...array_values($misplaced),
+			$this->groupId,
+		]));
+		if ($misplaced === [] && $allowGroups === ($policy['allowGroups'] ?? [])) {
+			return;
+		}
+		$policy = array_diff_key($policy, $misplaced);
+		$policy['allowGroups'] = $allowGroups;
+		$this->appConfig->setValueArray('libresign', 'groups_request_sign', $policy);
 	}
 
 	private function validateAndProccessArguments($argument): bool {
